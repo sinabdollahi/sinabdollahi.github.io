@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import Dock from '../components/Dock.astro';
+import Hero from '../components/Hero.astro';
+import Intro from '../components/Intro.astro';
+import About from '../components/About.astro';
+import Impact from '../components/Impact.astro';
+import Work from '../components/Work.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
+---
+<Base>
+  <Dock />
+  <main>
+    <Hero />
+    <Intro />
+    <About />
+    <Impact />
+    <Work />
+    <Experience />
+    <Contact />
+  </main>
+</Base>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+  /* ---------- headings: split into lines that rise in, with outlined echoes ---------- */
+  document.querySelectorAll<HTMLElement>('.split').forEach(el => {
+    el.setAttribute('aria-label', el.innerHTML.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    const lines = el.innerHTML.split(/<br\s*\/?>|\n/i);
+    el.innerHTML = lines.map((l, i) => `<span class="ln" aria-hidden="true"><span style="transition-delay:${i * 110}ms">${l}</span></span>`).join('');
+    if (el.classList.contains('echo')) {
+      const inner = el.innerHTML;
+      ['e1', 'e2'].forEach(c => { const d = document.createElement('span'); d.className = 'echoL ' + c; d.setAttribute('aria-hidden', 'true'); d.innerHTML = inner; el.appendChild(d); });
+    }
+  });
+  const inIO = (threshold: number) => new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold });
+  const splitIO = inIO(.35); document.querySelectorAll('.split').forEach(el => splitIO.observe(el));
+  const revealIO = inIO(.2); document.querySelectorAll<HTMLElement>('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + 'ms'; revealIO.observe(el); });
+
+  /* ---------- cursor: echo headings and light pools lean toward it ---------- */
+  {
+    const echoes = [...document.querySelectorAll<HTMLElement>('.echo')], glows = [...document.querySelectorAll<HTMLElement>('.glow')];
+    addEventListener('pointermove', e => {
+      echoes.forEach(el => {
+        const b = el.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
+        const dx = (e.clientX - (b.left + b.width / 2)) / innerWidth, dy = (e.clientY - (b.top + b.height / 2)) / innerHeight;
+        el.style.setProperty('--ex', (-dx * 28).toFixed(1) + 'px'); el.style.setProperty('--ey', (-dy * 28 + 6).toFixed(1) + 'px');
+      });
+      const x = (e.clientX / innerWidth - .5).toFixed(3), y = (e.clientY / innerHeight - .5).toFixed(3);
+      glows.forEach(g => { g.style.setProperty('--gx', x); g.style.setProperty('--gy', y); });
+    }, { passive: true });
+  }
+
+  /* ---------- per-frame scroll effects ---------- */
+  if (!reduce) {
+    const heroEls = [document.getElementById('heroMid')!, document.getElementById('nameTop')!];
+    const heroText = document.querySelector<HTMLElement>('.heroText')!, portrait = document.getElementById('portrait')!;
+    const slide = document.querySelector('.slide')!, rows = [...document.querySelectorAll<HTMLElement>('.srow')];
+    const darks = [document.getElementById('impact')!, document.getElementById('contact')!] as (HTMLElement & { _clip?: string })[];
+    let lastY = -1;
+    (function frame() {
+      const y = scrollY, H = innerHeight;
+      if (y !== lastY) {
+        lastY = y;
+        const h = clamp(y / H);
+        heroText.style.transform = `translateY(${h * -60}px)`; heroText.style.opacity = String(1 - h * 1.1);
+        heroEls.forEach(el => { el.style.opacity = el.classList.contains('ready') ? String(Math.max(0, 1 - h * 1.6)) : ''; el.style.marginTop = (h * -90) + 'px'; });
+        const pb = portrait.getBoundingClientRect(); portrait.style.transform = `translateY(${((pb.top + pb.height / 2) - H / 2) * -.08}px)`;
+        const sr = slide.getBoundingClientRect(), sp = clamp((H - sr.top) / (H + sr.height));
+        rows[0].style.transform = `translate3d(${(-sp * 28 - 2).toFixed(2)}%, 0, 0)`;
+        rows[1].style.transform = `translate3d(${(sp * 28 - 40).toFixed(2)}%, 0, 0)`;
+        darks.forEach(d => {
+          const top = d.getBoundingClientRect().top; if (top > H || top < -H) return;
+          const q = 1 - clamp((H - top) / (H * .85));
+          const v = q < .002 ? 'none' : `inset(0 ${(q * 4).toFixed(2)}% 0 ${(q * 4).toFixed(2)}% round ${(q * 48).toFixed(1)}px ${(q * 48).toFixed(1)}px 0 0)`;
+          if (d._clip !== v) { d.style.clipPath = v; d._clip = v; }
+        });
+      }
+      requestAnimationFrame(frame);
+    })();
+  }
+
+  /* ---------- gentle settle: when you stop near a section edge, glide onto it ---------- */
+  {
+    const ids = ['hero', 'about', 'impact', 'work', 'exp'];
+    let anim = 0, timer = 0;
+    const targets = () => {
+      const t = ids.map(id => Math.round(document.getElementById(id)!.getBoundingClientRect().top + scrollY));
+      t.push(document.documentElement.scrollHeight - innerHeight);
+      return t;
+    };
+    const stop = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { passive: true }));
+    const glide = (to: number) => {
+      const from = scrollY, d = to - from, dur = Math.min(900, Math.max(450, Math.abs(d) * 1.1)), t0 = performance.now();
+      const step = () => {
+        const k = clamp((performance.now() - t0) / dur);
+        window.scrollTo({ top: from + d * (1 - Math.pow(1 - k, 4)), behavior: 'instant' });
+        anim = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      anim = requestAnimationFrame(step);
+    };
+    const settle = () => {
+      if (anim || reduce) return;
+      const y = scrollY; let best = 0, bestD = Infinity;
+      targets().forEach(t => { if (Math.abs(t - y) < bestD) { bestD = Math.abs(t - y); best = t; } });
+      if (bestD > 2 && bestD < innerHeight * .3) glide(best);
+    };
+    const hasEnd = 'onscrollend' in window;
+    const onEnd = () => { clearTimeout(timer); timer = setTimeout(settle, hasEnd ? 60 : 180); };
+    if (hasEnd) addEventListener('scrollend', onEnd);
+    else addEventListener('scroll', () => { if (!anim) onEnd(); }, { passive: true });
+
+    // in-page links glide with the same easing
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const href = a.getAttribute('href')!, el = document.querySelector(href); if (!el) return;
+      e.preventDefault(); stop();
+      const to = href === '#contact' ? document.documentElement.scrollHeight - innerHeight : Math.round(el.getBoundingClientRect().top + scrollY);
+      reduce ? window.scrollTo({ top: to, behavior: 'instant' }) : glide(to);
+    }));
+  }
+</script>
