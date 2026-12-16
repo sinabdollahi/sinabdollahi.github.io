@@ -1,0 +1,19 @@
+---
+import { site } from '../data/site';
+---
+<section id="contact">
+  <div class="glow dark" aria-hidden="true"><i></i></div>
+  <div>
+    <div class="label dim">(05) <b>Contact</b></div>
+    <h2 class="display echo split">Let's<br/><i class="sf">build</i> it.</h2>
+    <p class="avail"><i></i>Open to senior engineering roles</p>
+    <p class="invite">Building something that deserves a great interface? I’d love to hear about it.</p>
+    <a class="mail" href={`mailto:${site.email}`}>{site.email} <span>↗</span></a>
+    <div class="ctas">
+      {site.cv && <a class="primary" href={site.cv} download>Download CV ↓</a>}
+      <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={site.github} target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <div class="foot"><span>© {new Date().getFullYear()} {site.name}</span><a href="#hero">Back to top ↑</a></div>
+</section>
