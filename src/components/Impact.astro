@@ -1,0 +1,31 @@
+<section id="impact">
+  <div class="glow dark" aria-hidden="true"><i></i><i></i></div>
+  <div class="inner">
+    <div class="label dim">(02) <b>Impact</b></div>
+    <h2 class="display echo split">Numbers,<br/><i class="sf">not</i> adjectives.</h2>
+    <div class="nums">
+      <div class="num reveal"><b>29<em class="arr">→</em><span class="cnt" data-from="29" data-to="6">6</span> MB</b><span>bundle size after migrating the monorepo from Webpack to Vite</span></div>
+      <div class="num reveal"><b><span class="cnt" data-to="18">18</span>M<em>+</em></b><span>people pay through interfaces I build at Toman</span></div>
+      <div class="num reveal"><b><span class="cnt" data-to="99.6" data-dec="1">99.6</span><em>%</em></b><span>crash-free rate held across 14 React Native releases</span></div>
+      <div class="num reveal"><b><em>−</em><span class="cnt" data-to="45">45</span>%</b><span>render time on a catalog of 4 million products</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* numbers count up when they arrive */
+  {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      const el = e.target as HTMLElement, to = +el.dataset.to!, from = +(el.dataset.from || 0), dec = +(el.dataset.dec || 0);
+      if (reduce) return;
+      const t0 = performance.now(), dur = 1600;
+      (function step() {
+        const k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - Math.pow(1 - k, 4);
+        el.textContent = (from + (to - from) * ease).toFixed(dec); if (k < 1) requestAnimationFrame(step);
+      })();
+    }), { threshold: .6 });
+    document.querySelectorAll('.cnt').forEach(el => io.observe(el));
+  }
+</script>
