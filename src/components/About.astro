@@ -1,0 +1,34 @@
+---
+import { about, site } from '../data/site';
+const hl = new Set(about.highlight);
+const words = about.statement.split(' ').map(w => ({ w, hl: hl.has(w.replace(/[^\w]/g, '')) }));
+---
+<section id="about">
+  <figure class="portrait" id="portrait"><div class="ol"></div><div class="ht"></div><div class="me" role="img" aria-label={`Portrait of ${site.name}`}></div></figure>
+  <div class="aboutText">
+    <div class="label">(01) <b>About</b></div>
+    <p class="statement" id="statement">{words.map((x, i) => <Fragment><span class:list={['w', { hl: x.hl }]}>{x.w}</span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}</p>
+    <ul class="facts">{about.facts.map(f => <li>{f}</li>)}</ul>
+  </div>
+</section>
+
+<script>
+  /* the statement fills in word by word as you scroll */
+  {
+    const el = document.getElementById('statement')!, words = [...el.querySelectorAll('.w')];
+    const upd = () => {
+      const b = el.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - b.top) / (b.height + innerHeight * .35)));
+      words.forEach((w, i) => w.classList.toggle('on', matchMedia('(prefers-reduced-motion: reduce)').matches || i / words.length < p));
+    };
+    addEventListener('scroll', upd, { passive: true }); upd();
+  }
+  /* portrait echo drifts with the cursor */
+  {
+    const pt = document.getElementById('portrait')!;
+    addEventListener('pointermove', e => {
+      const b = pt.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
+      const dx = (e.clientX - (b.left + b.width / 2)) / innerWidth, dy = (e.clientY - (b.top + b.height / 2)) / innerHeight;
+      pt.style.setProperty('--px', (-dx * 50 + 14).toFixed(1) + 'px'); pt.style.setProperty('--py', (-dy * 40 + 10).toFixed(1) + 'px');
+    }, { passive: true });
+  }
+</script>
