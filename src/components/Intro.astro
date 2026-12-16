@@ -1,0 +1,11 @@
+---
+import { glance } from '../data/site';
+---
+<div class="slide" aria-hidden="true">
+  <div class="srow display">Thoughtful <em>●</em> Robust <em>●</em> <i class="sf">pixel-perfect</i> <em>●</em> Thoughtful <em>●</em> Robust <em>●</em> <i class="sf">pixel-perfect</i> <em>●</em> Thoughtful <em>●</em> Robust</div>
+  <div class="srow display out">React <em>●</em> TypeScript <em>●</em> React Native <em>●</em> Django <em>●</em> React <em>●</em> TypeScript <em>●</em> React Native <em>●</em> Django</div>
+</div>
+
+<div class="glance">
+  {glance.map(g => <div><b>{g.big}</b><span>{g.small}</span></div>)}
+</div>
