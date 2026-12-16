@@ -1,0 +1,35 @@
+---
+import { site } from '../data/site';
+---
+<div class="brand" aria-hidden="true"><span><span class="dot"></span>SINA®</span></div>
+<div class="grain" aria-hidden="true"></div>
+<nav class="dock" id="dock" aria-label="Sections">
+  <span class="pill" id="pill"></span>
+  <a href="#about" data-s="about">About</a><a href="#impact" data-s="impact">Impact</a><a href="#work" data-s="work">Work</a><a href="#contact" data-s="contact">Contact</a>
+  {site.cv && <a class="cv" href={site.cv} download><span class="long">Download </span>CV ↓</a>}
+</nav>
+
+<script>
+  /* glass dock: active pill follows the section in view, tint follows the background */
+  {
+    const dock = document.getElementById('dock')!, pill = document.getElementById('pill')!, links = [...dock.querySelectorAll<HTMLElement>('a[data-s]')];
+    const ids = ['hero', 'about', 'impact', 'work', 'exp', 'contact'], dark = new Set(['impact', 'contact']);
+    setTimeout(() => dock.classList.add('up'), 900);
+    let current = '';
+    function update() {
+      const mid = innerHeight * .5; let id = 'hero';
+      ids.forEach(k => { const r = document.getElementById(k)!.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) id = k; });
+      const sec = document.elementsFromPoint(innerWidth / 2, innerHeight - 40).map(n => n.closest('section')).find(Boolean);
+      dock.classList.toggle('dark', !!sec && dark.has(sec.id));
+      dock.classList.toggle('away', document.getElementById('contact')!.getBoundingClientRect().top < innerHeight * .45);
+      const key = id === 'exp' ? 'work' : id;
+      if (key === current) return; current = key;
+      const a = links.find(l => l.dataset.s === key);
+      if (!a) { pill.style.opacity = '0'; return; }
+      pill.style.opacity = '1'; pill.style.left = a.offsetLeft + 'px'; pill.style.width = a.offsetWidth + 'px';
+    }
+    let queued = false;
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } }, { passive: true });
+    addEventListener('resize', () => { current = ''; update(); }); update();
+  }
+</script>
