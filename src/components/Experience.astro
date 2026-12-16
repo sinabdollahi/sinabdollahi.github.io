@@ -1,0 +1,33 @@
+---
+import { experience } from '../data/site';
+---
+<section id="exp">
+  <div class="label">(04) <b>Experience</b></div>
+  <h2 class="display echo split">Where I’ve <i class="sf">shipped</i></h2>
+  <div class="xp">
+    {experience.map(x => (
+      <div class:list={['xrow', { now: x.now }]}>
+        <span class="yr">{x.years}{x.now && <i class="sf">now</i>}</span>
+        <h3 class="co display">{x.company}{x.now && <i class="live" aria-label="current role"></i>}</h3>
+        <div class="meta"><b>{x.role}</b><span>{x.result}</span></div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  /* a light runs down the list once, then rests on the current role */
+  {
+    const rows = [...document.querySelectorAll('.xrow')], sec = document.getElementById('exp')!;
+    const rest = () => rows.forEach(r => r.classList.toggle('lit', r.classList.contains('now')));
+    let timers: number[] = [];
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const run = () => {
+      clear();
+      rows.forEach((r, i) => timers.push(setTimeout(() => rows.forEach(x => x.classList.toggle('lit', x === r)), 250 + i * 420)));
+      timers.push(setTimeout(rest, 250 + rows.length * 420 + 200));
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) rest();
+    else new IntersectionObserver(([e]) => { if (e.isIntersecting) run(); else { clear(); rows.forEach(r => r.classList.remove('lit')); } }, { threshold: .45 }).observe(sec);
+  }
+</script>
