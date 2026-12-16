@@ -1,0 +1,42 @@
+---
+import { work } from '../data/site';
+---
+<section id="work">
+  <div class="label">(03) <b>Work</b></div>
+  <h2 class="display echo split"><i class="sf">Selected</i> work</h2>
+  <div class="rows">
+    {work.map((w, i) => {
+      const Tag = w.href ? 'a' : 'div';
+      return (
+        <Tag class="row" href={w.href} target={w.href ? '_blank' : undefined} rel={w.href ? 'noopener' : undefined}
+          data-c1={w.c1} data-c2={w.c2} data-big={w.big} data-small={w.small}>
+          <span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{w.title}</h3><span class="tags">{w.tags}</span><span class="yr">{w.year}</span>
+        </Tag>
+      );
+    })}
+  </div>
+</section>
+<div class="preview" id="preview" aria-hidden="true"><div class="art"><b id="pBig"></b><small id="pSmall"></small></div></div>
+
+<script>
+  /* rows draw in; a coloured card follows the cursor over a row */
+  {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .4 });
+    document.querySelectorAll<HTMLElement>('.row').forEach(r => { [...r.children].forEach((c, j) => (c as HTMLElement).style.transitionDelay = (j * 60) + 'ms'); io.observe(r); });
+
+    const pv = document.getElementById('preview')!, big = document.getElementById('pBig')!, small = document.getElementById('pSmall')!;
+    let x = 0, y = 0, tx = 0, ty = 0, on = false;
+    document.querySelectorAll<HTMLElement>('.row').forEach(r => {
+      r.addEventListener('pointerenter', () => {
+        pv.style.background = `radial-gradient(120% 120% at 20% 0%, ${r.dataset.c1}, ${r.dataset.c2} 75%)`;
+        big.textContent = r.dataset.big!; small.textContent = r.dataset.small!; pv.classList.add('on'); on = true;
+      });
+      r.addEventListener('pointerleave', () => { pv.classList.remove('on'); on = false; });
+    });
+    addEventListener('pointermove', e => { tx = e.clientX + 200; ty = e.clientY; }, { passive: true });
+    (function follow() {
+      if (on || Math.abs(tx - x) > .5 || Math.abs(ty - y) > .5) { x += (tx - x) * .15; y += (ty - y) * .15; pv.style.left = x + 'px'; pv.style.top = y + 'px'; }
+      requestAnimationFrame(follow);
+    })();
+  }
+</script>
