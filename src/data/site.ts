@@ -44,7 +44,17 @@ export const work = [
 ];
 
 export const experience = [
-  { company: 'Toman', years: '2025 — ', now: true, role: 'Senior Software Engineer', result: 'Payment products for 18M+ users. Led the move to Vite and the design system.' },
+  {
+    company: 'Toman',
+    years: 'Feb 2025 — ',
+    now: true,
+    roles: [
+      { title: 'Senior Software Engineer', dates: 'Sep 2026 – present' },
+      { title: 'Senior React Native Engineer', dates: 'Jan 2026 – Sep 2026' },
+      { title: 'Frontend Engineer', dates: 'Feb 2025 – Jan 2026' },
+    ],
+    result: 'Payment products for 18M+ users. Led the move to Vite and the design system.',
+  },
   { company: 'Techsiro', years: '2024 — 2025', role: 'Frontend Engineer', result: 'Launched a Next.js platform serving 50k+ users a month.' },
   { company: 'Omega Do', years: '2023 — 2024', role: 'Frontend & Extensions', result: 'Built a Chrome extension used by 500+ YouTube creators. Remote, Vienna-based team.' },
   { company: 'Nabrika', years: '2022 — 2023', role: 'Frontend Developer', result: 'Cut render time by 45% on a catalog of 4M products.' },

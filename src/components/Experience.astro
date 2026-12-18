@@ -9,11 +9,22 @@ import { experience } from '../data/site';
       <div class:list={['xrow', { now: x.now }]}>
         <span class="yr">{x.years}{x.now && <i class="sf">now</i>}</span>
         <h3 class="co display">{x.company}{x.now && <i class="live" aria-label="current role"></i>}</h3>
-        <div class="meta"><b>{x.role}</b><span>{x.result}</span></div>
+        <div class="meta">
+          {x.roles ? x.roles.map(role => (
+            <div class="promotion"><b>{role.title}</b><span>{role.dates}</span></div>
+          )) : <b>{x.role}</b>}
+          <span>{x.result}</span>
+        </div>
       </div>
     ))}
   </div>
 </section>
+
+<style>
+  .promotion { margin-bottom: 0.75rem; }
+  .promotion b { margin-bottom: 0; }
+  .promotion span { font-size: 13px; }
+</style>
 
 <script>
   /* a light runs down the list once, then rests on the current role */
