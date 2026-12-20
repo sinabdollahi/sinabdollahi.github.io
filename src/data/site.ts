@@ -41,6 +41,7 @@ export const work = [
   { title: 'UIKit', tags: 'Design system · Web and mobile', year: '2025–', c1: '#8b5cff', c2: '#0b0b0c', big: '3 teams', small: 'building on one design system' },
   { title: 'UI Datepicker', tags: 'Open source · React Native', year: '2024–', c1: '#b8bcc6', c2: '#0b0b0c', big: '163k/wk', small: 'weekly npm downloads · core contributor', href: 'https://github.com/farhoudshapouran/react-native-ui-datepicker' },
   { title: 'Exit Guard', tags: 'Rust · Tauri · macOS', year: '2026', c1: '#ff4d00', c2: '#3a1200', big: 'Rust', small: 'a menu-bar kill switch for macOS' },
+  { title: 'Wortschatz', tags: 'SwiftUI · PWA · Python', year: '2026', c1: '#0a84ff', c2: '#0b0b0c', big: 'DE · EN · FA', small: 'offline German dictionary for iOS and web', href: 'https://github.com/sinabdollahi/wortschatz' },
 ];
 
 export const experience = [
